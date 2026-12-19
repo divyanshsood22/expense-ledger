@@ -20,6 +20,7 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import NotificationSettings from "@/components/NotificationSettings";
+import { CalendarDays, Pencil, Plus, Receipt, Trash2, Wallet } from "lucide-react";
 import { addExpense, listExpenses, updateExpense, deleteExpense, ApiError } from "@/lib/api";
 import { formatPaise, parseRupeesToPaise } from "@/lib/money";
 import { todayInIST, currentMonthInIST } from "@/lib/dates";
@@ -153,30 +154,49 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-10">
-      <section className="flex items-start gap-10 sm:gap-16">
-        <div>
-          <p className="text-sm text-muted-foreground">Today</p>
-          <p className="mt-1 font-serif text-4xl tabular-nums text-foreground sm:text-5xl">
-            {formatPaise(todayTotalPaise)}
-          </p>
-        </div>
-        <div className="border-l border-border pl-10 sm:pl-16">
-          <p className="text-sm text-muted-foreground">This month</p>
-          <p className="mt-1 font-serif text-4xl tabular-nums text-foreground sm:text-5xl">
-            {formatPaise(monthTotalPaise)}
-          </p>
+    <div className="flex flex-col gap-6 sm:gap-8">
+      {/* Hero totals */}
+      <section className="ink-panel relative overflow-hidden rounded-[2rem] px-6 py-8 sm:px-10 sm:py-10">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-soft">
+          <Wallet className="size-4" /> Overview
+        </p>
+        <div className="mt-7 grid gap-8 sm:grid-cols-2">
+          <div>
+            <p className="text-sm text-[#f6f1e7]/60">Spent today</p>
+            <p className="mt-2 font-serif text-5xl tabular-nums leading-none text-[#f6f1e7] sm:text-6xl">
+              {formatPaise(todayTotalPaise)}
+            </p>
+            <p className="mt-3 text-xs tracking-wide text-[#f6f1e7]/50">
+              {todayExpenses.length === 0
+                ? "No expenses yet today"
+                : `${todayExpenses.length} ${todayExpenses.length === 1 ? "expense" : "expenses"} today`}
+            </p>
+          </div>
+          <div className="border-t border-white/10 pt-7 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
+            <p className="flex items-center gap-2 text-sm text-[#f6f1e7]/60">
+              <CalendarDays className="size-4 text-gold-soft" /> This month
+            </p>
+            <p className="mt-2 font-serif text-5xl tabular-nums leading-none text-gold-pale sm:text-6xl">
+              {formatPaise(monthTotalPaise)}
+            </p>
+            <div className="gold-rule mt-5 w-32 opacity-80" />
+          </div>
         </div>
       </section>
 
-      <section>
+      {/* Add expense */}
+      <section className="lux-card px-6 py-7 sm:px-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-serif text-2xl text-foreground">Add an expense</h2>
+          <span className="eyebrow hidden sm:block">Quick entry</span>
+        </div>
         <form
           onSubmit={handleAddExpense}
-          className="flex flex-col gap-4 sm:flex-row sm:items-end"
+          className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end"
         >
-          <div className="flex flex-1 flex-col gap-1.5">
-            <Label htmlFor="amount" className="text-xs text-muted-foreground">
-              Amount
+          <div className="flex flex-1 flex-col gap-2">
+            <Label htmlFor="amount" className="eyebrow">
+              Amount (₹)
             </Label>
             <Input
               id="amount"
@@ -187,66 +207,103 @@ export default function Dashboard() {
               onChange={(e) => setAmount(e.target.value)}
               disabled={isSubmitting}
               autoFocus
-              className="h-12 rounded-none border-0 border-b border-border bg-transparent px-0 font-serif text-2xl tabular-nums shadow-none focus-visible:border-accent focus-visible:ring-0"
+              className="h-14 rounded-2xl border-input bg-background/60 px-4 font-serif text-2xl tabular-nums shadow-inner transition-all placeholder:text-muted-foreground/40 focus-visible:border-gold focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-gold/15"
             />
           </div>
-          <div className="flex flex-[1.4] flex-col gap-1.5">
-            <Label htmlFor="description" className="text-xs text-muted-foreground">
-              Description <span className="text-muted-foreground/70">(optional)</span>
+          <div className="flex flex-[1.4] flex-col gap-2">
+            <Label htmlFor="description" className="eyebrow">
+              Description <span className="normal-case tracking-normal text-muted-foreground/70">(optional)</span>
             </Label>
             <Input
               id="description"
               type="text"
-              placeholder="Lunch"
+              placeholder="Lunch, petrol, groceries…"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={isSubmitting}
-              className="h-12 rounded-none border-0 border-b border-border bg-transparent px-0 shadow-none focus-visible:border-accent focus-visible:ring-0"
+              className="h-14 rounded-2xl border-input bg-background/60 px-4 text-base shadow-inner transition-all placeholder:text-muted-foreground/50 focus-visible:border-gold focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-gold/15"
             />
           </div>
-          <Button type="submit" disabled={!amount || isSubmitting} className="h-12 sm:w-28">
+          <Button
+            type="submit"
+            disabled={!amount || isSubmitting}
+            className="h-14 rounded-2xl bg-ink px-7 text-[15px] font-medium text-[#f6f1e7] shadow-lux transition-all hover:bg-ink-soft hover:shadow-lux-lg disabled:opacity-40 sm:w-36"
+          >
+            <Plus className="size-4 text-gold-soft" />
             {isSubmitting ? "Adding…" : "Add"}
           </Button>
         </form>
         {formError && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
+          <p role="alert" className="mt-4 rounded-2xl border border-destructive/25 bg-destructive/[0.06] px-4 py-3 text-sm text-destructive animate-fade-in">
             {formError}
           </p>
         )}
       </section>
 
-      <section>
-        <h2 className="text-sm text-muted-foreground">Today's expenses</h2>
-        <div className="mt-3">
+      {/* Today's expenses */}
+      <section className="lux-card px-6 py-7 sm:px-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-serif text-2xl text-foreground">Today's expenses</h2>
+          {todayExpenses.length > 0 && (
+            <span className="text-sm tabular-nums text-muted-foreground">
+              Total <span className="font-medium text-foreground">{formatPaise(todayTotalPaise)}</span>
+            </span>
+          )}
+        </div>
+        <div className="mt-4">
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <div className="flex flex-col gap-3 py-2" aria-label="Loading expenses">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-12 animate-pulse rounded-2xl bg-secondary/70" />
+              ))}
+            </div>
           ) : loadError ? (
-            <p className="text-sm text-destructive">{loadError}</p>
+            <p className="rounded-2xl border border-destructive/25 bg-destructive/[0.06] px-4 py-3 text-sm text-destructive">{loadError}</p>
           ) : todayExpenses.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No expenses yet today.</p>
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-gold">
+                <Receipt className="size-5" />
+              </span>
+              <p className="font-serif text-xl text-foreground">A clean slate</p>
+              <p className="max-w-xs text-sm text-muted-foreground">
+                No expenses yet today. Add your first one above.
+              </p>
+            </div>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border/70">
               {todayExpenses.map((expense) => (
-                <li key={expense.id} className="flex items-center justify-between gap-4 py-3">
-                  <span className="truncate text-foreground">
-                    {expense.description || "—"}
+                <li
+                  key={expense.id}
+                  className="group -mx-3 flex items-center justify-between gap-4 rounded-2xl px-3 py-3.5 transition-colors hover:bg-secondary/50"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold-pale bg-gold-pale/40 font-serif text-sm text-gold">
+                      {(expense.description?.trim()?.[0] ?? "₹").toUpperCase()}
+                    </span>
+                    <span className="truncate text-[15px] text-foreground">
+                      {expense.description || "—"}
+                    </span>
                   </span>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <span className="tabular-nums text-foreground">
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                    <span className="mr-1 font-serif text-lg tabular-nums text-foreground">
                       {formatPaise(expense.amount_paise)}
                     </span>
-                    <span className="flex gap-3 text-xs text-muted-foreground">
-                      <button type="button" onClick={() => openEdit(expense)} className="hover:text-foreground">
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingExpense(expense)}
-                        className="hover:text-destructive"
-                      >
-                        Delete
-                      </button>
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(expense)}
+                      aria-label={`Edit ${expense.description || "expense"}`}
+                      className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-card hover:text-foreground hover:shadow-lux"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingExpense(expense)}
+                      aria-label={`Delete ${expense.description || "expense"}`}
+                      className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
                   </div>
                 </li>
               ))}
@@ -260,7 +317,7 @@ export default function Dashboard() {
       <Dialog open={editingExpense !== null} onOpenChange={closeEdit}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-normal">Edit expense</DialogTitle>
+            <DialogTitle className="font-serif text-2xl font-normal">Edit expense</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
@@ -314,7 +371,7 @@ export default function Dashboard() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-serif text-xl font-normal">
+            <AlertDialogTitle className="font-serif text-2xl font-normal">
               Delete this expense?
             </AlertDialogTitle>
             <AlertDialogDescription>

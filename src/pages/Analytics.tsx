@@ -19,8 +19,18 @@ const MONTH_LABELS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-const BAR_COLOR = "#5B6B4C";
-const GRID_COLOR = "#E4DECD";
+const BAR_COLOR = "#a9824b";
+const GRID_COLOR = "#e3d9c6";
+const TICK_COLOR = "#7a7263";
+const TOOLTIP_STYLE = {
+  background: "#171410",
+  border: "1px solid rgb(201 168 106 / 0.4)",
+  borderRadius: 14,
+  fontSize: 12,
+  color: "#f6f1e7",
+  boxShadow: "0 16px 40px -12px rgb(23 20 16 / 0.45)",
+  padding: "10px 14px",
+} as const;
 
 export default function Analytics() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -96,14 +106,32 @@ export default function Analytics() {
         )
       : 0;
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  if (loadError) return <p className="text-sm text-destructive">{loadError}</p>;
+  if (isLoading)
+    return (
+      <div className="flex flex-col gap-6" aria-label="Loading analytics">
+        {[0, 1].map((i) => (
+          <div key={i} className="h-72 animate-pulse rounded-[1.75rem] bg-secondary/70" />
+        ))}
+      </div>
+    );
+  if (loadError)
+    return (
+      <p className="rounded-[1.75rem] border border-destructive/25 bg-destructive/[0.06] px-6 py-5 text-sm text-destructive">
+        {loadError}
+      </p>
+    );
 
   return (
-    <div className="flex flex-col gap-8">
-      <Card className="border-border shadow-none">
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <header>
+        <p className="eyebrow">Insights</p>
+        <h2 className="mt-2 font-serif text-4xl text-foreground sm:text-5xl">
+          The shape of <span className="italic text-gold">your spending</span>
+        </h2>
+      </header>
+      <Card className="lux-card [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
         <CardHeader className="pb-2">
-          <CardTitle className="font-serif text-lg font-normal text-foreground">
+          <CardTitle className="font-serif text-2xl font-normal text-foreground">
             Daily spending — this month
           </CardTitle>
         </CardHeader>
@@ -114,34 +142,29 @@ export default function Analytics() {
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID_COLOR} vertical={false} />
                 <XAxis
                   dataKey="day"
-                  tick={{ fontSize: 11, fill: "#726C60" }}
+                  tick={{ fontSize: 11, fill: TICK_COLOR }}
                   axisLine={{ stroke: GRID_COLOR }}
                   tickLine={false}
                   interval={dailyData.length > 20 ? 4 : 2}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#726C60" }}
+                  tick={{ fontSize: 11, fill: TICK_COLOR }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(value: number) => formatPaise(value)}
                   width={60}
                 />
                 <Tooltip
-                  cursor={{ fill: "#F1ECE1" }}
-                  contentStyle={{
-                    background: "#FFFFFF",
-                    border: "1px solid #E4DECD",
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
+                  cursor={{ fill: "rgb(233 220 192 / 0.45)" }}
+                  contentStyle={TOOLTIP_STYLE}
                   formatter={(value) => formatPaise(Number(value))}
                   labelFormatter={(day) => `Day ${day}`}
                 />
-                <Bar dataKey="amount_paise" fill={BAR_COLOR} radius={[3, 3, 0, 0]} />
+                <Bar dataKey="amount_paise" fill={BAR_COLOR} radius={[6, 6, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-4 flex justify-between border-t border-border pt-3 text-sm">
+          <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-border/80 pt-4 text-sm">
             <span className="text-muted-foreground">
               Avg/day <span className="ml-1 tabular-nums text-foreground">{formatPaise(averageDailyPaise)}</span>
             </span>
@@ -154,9 +177,9 @@ export default function Analytics() {
         </CardContent>
       </Card>
 
-      <Card className="border-border shadow-none">
+      <Card className="lux-card [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
         <CardHeader className="pb-2">
-          <CardTitle className="font-serif text-lg font-normal text-foreground">
+          <CardTitle className="font-serif text-2xl font-normal text-foreground">
             Monthly spending — {currentYear}
           </CardTitle>
         </CardHeader>
@@ -167,28 +190,23 @@ export default function Analytics() {
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID_COLOR} vertical={false} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fontSize: 11, fill: "#726C60" }}
+                  tick={{ fontSize: 11, fill: TICK_COLOR }}
                   axisLine={{ stroke: GRID_COLOR }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "#726C60" }}
+                  tick={{ fontSize: 11, fill: TICK_COLOR }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(value: number) => formatPaise(value)}
                   width={60}
                 />
                 <Tooltip
-                  cursor={{ fill: "#F1ECE1" }}
-                  contentStyle={{
-                    background: "#FFFFFF",
-                    border: "1px solid #E4DECD",
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
+                  cursor={{ fill: "rgb(233 220 192 / 0.45)" }}
+                  contentStyle={TOOLTIP_STYLE}
                   formatter={(value) => formatPaise(Number(value))}
                 />
-                <Bar dataKey="amount_paise" fill={BAR_COLOR} radius={[3, 3, 0, 0]} />
+                <Bar dataKey="amount_paise" fill={BAR_COLOR} radius={[6, 6, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
