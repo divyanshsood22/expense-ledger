@@ -61,12 +61,18 @@ It helps track daily spending, view expense history, analyze spending patterns, 
 
 ## 💠Design
 
-> Expense Ledger follows a simple ledger-inspired design instead of a typical fintech or SaaS dashboard. It uses a warm paper-like background, minimal borders, muted colors, and typography that gives important spending numbers more visual emphasis.
+> Expense Ledger follows a clean, luxury design with a warm ivory background, deep-ink panels, champagne-gold accents, and serif display typography that gives important spending numbers more visual emphasis.
 
 <br>
 
 
 ## 💠Screenshots
+
+### ▫️Login
+
+<p>
+  <img src="assets/login.png" alt="Login" width="80%">
+</p>
 
 ### ▫️Dashboard
 
