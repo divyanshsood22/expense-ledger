@@ -3,6 +3,7 @@ import { listExpenses, getHistoricalSummaries } from "@/lib/api";
 import { formatPaise } from "@/lib/money";
 import { currentMonthInIST, shiftMonth, formatMonthLabel, formatDayLabel } from "@/lib/dates";
 import type { Expense, HistoricalSummary } from "@/types/expense";
+import { ChevronLeft, ChevronRight, Receipt } from "lucide-react";
 
 export default function History() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -50,72 +51,97 @@ export default function History() {
   const isCurrentMonth = month === currentMonthInIST();
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setMonth((m) => shiftMonth(m, -1))}
-          className="px-2 py-1 text-lg text-muted-foreground hover:text-foreground"
-          aria-label="Previous month"
-        >
-          ‹
-        </button>
-        <div className="text-center">
-          <p className="text-sm text-muted-foreground">{formatMonthLabel(month)}</p>
-          <p className="mt-1 font-serif text-3xl tabular-nums text-foreground">
-            {formatPaise(monthTotalPaise)}
-          </p>
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <section className="ink-panel relative overflow-hidden rounded-[2rem] px-6 py-8 sm:px-10">
+        <div className="flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => setMonth((m) => shiftMonth(m, -1))}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#f6f1e7]/80 transition-all hover:border-gold-soft/60 hover:text-gold-pale"
+            aria-label="Previous month"
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <div className="text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-soft">
+              {formatMonthLabel(month)}
+            </p>
+            <p className="mt-3 font-serif text-5xl tabular-nums leading-none text-[#f6f1e7] sm:text-6xl">
+              {formatPaise(monthTotalPaise)}
+            </p>
+            <p className="mt-3 text-xs tracking-wide text-[#f6f1e7]/50">Total spent this month</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMonth((m) => shiftMonth(m, 1))}
+            disabled={isCurrentMonth}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#f6f1e7]/80 transition-all hover:border-gold-soft/60 hover:text-gold-pale disabled:opacity-25 disabled:hover:border-white/15 disabled:hover:text-[#f6f1e7]/80"
+            aria-label="Next month"
+          >
+            <ChevronRight className="size-5" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setMonth((m) => shiftMonth(m, 1))}
-          disabled={isCurrentMonth}
-          className="px-2 py-1 text-lg text-muted-foreground hover:text-foreground disabled:opacity-30"
-          aria-label="Next month"
-        >
-          ›
-        </button>
       </section>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <div className="flex flex-col gap-4" aria-label="Loading history">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-28 animate-pulse rounded-[1.75rem] bg-secondary/70" />
+          ))}
+        </div>
       ) : loadError ? (
-        <p className="text-sm text-destructive">{loadError}</p>
+        <p className="rounded-[1.75rem] border border-destructive/25 bg-destructive/[0.06] px-6 py-5 text-sm text-destructive">{loadError}</p>
       ) : matchingSummary ? (
-        <p className="text-sm text-muted-foreground">
-          Summary only — no individual expenses recorded for this month.
-        </p>
+        <div className="lux-card px-6 py-10 text-center sm:px-8">
+          <p className="font-serif text-2xl text-foreground">Summary only</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            No individual expenses were recorded for this month — just the
+            total above.
+          </p>
+        </div>
       ) : days.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No expenses recorded this month.</p>
+        <div className="lux-card flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-gold">
+            <Receipt className="size-5" />
+          </span>
+          <p className="font-serif text-2xl text-foreground">Nothing here yet</p>
+          <p className="max-w-xs text-sm text-muted-foreground">
+            No expenses recorded this month.
+          </p>
+        </div>
       ) : (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-4">
           {days.map((day) => {
             const dayExpenses = monthExpenses.filter((e) => e.expense_date === day);
             const dayTotalPaise = dayExpenses.reduce((sum, e) => sum + e.amount_paise, 0);
 
             return (
-              <div key={day} className="border-t border-border py-4 first:border-t-0 first:pt-0">
-                <div className="flex items-baseline justify-between">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {formatDayLabel(day)}
-                  </p>
-                  <p className="text-sm font-medium tabular-nums text-foreground">
+              <section key={day} className="lux-card px-6 py-5 sm:px-7">
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="eyebrow">{formatDayLabel(day)}</p>
+                  <p className="font-serif text-xl tabular-nums text-foreground">
                     {formatPaise(dayTotalPaise)}
                   </p>
                 </div>
-                <ul className="mt-3">
+                <div className="gold-rule mt-4 opacity-60" />
+                <ul className="mt-2 divide-y divide-border/60">
                   {dayExpenses.map((expense) => (
-                    <li key={expense.id} className="flex items-center justify-between gap-4 py-2.5">
-                      <span className="truncate text-foreground">
-                        {expense.description || "—"}
+                    <li key={expense.id} className="flex items-center justify-between gap-4 py-3">
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-gold-pale bg-gold-pale/40 font-serif text-[13px] text-gold">
+                          {(expense.description?.trim()?.[0] ?? "₹").toUpperCase()}
+                        </span>
+                        <span className="truncate text-[15px] text-foreground">
+                          {expense.description || "—"}
+                        </span>
                       </span>
-                      <span className="text-sm tabular-nums text-muted-foreground">
+                      <span className="shrink-0 tabular-nums text-muted-foreground">
                         {formatPaise(expense.amount_paise)}
                       </span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             );
           })}
         </div>

@@ -92,9 +92,9 @@ export default function NotificationSettings() {
   if (status === "checking") return null;
 
   return (
-    <section className="flex items-start justify-between gap-4 border-t border-border pt-6 text-sm">
+    <section className="lux-card flex items-start justify-between gap-4 px-6 py-6 text-sm sm:px-8">
       <div>
-        <p className="text-muted-foreground">Notifications</p>
+        <p className="font-serif text-xl text-foreground">Notifications</p>
 
         {status === "unsupported" && (
           <p className="mt-1 text-muted-foreground/80">Not supported in this browser.</p>
